@@ -1,213 +1,432 @@
-console.log('Lets write JavaScript');
 let currentSong = new Audio();
-let songs;
-let currFolder;
+let songs = [];
+let currentSongIndex = 0;
+let currFolder = "songs/ncs";
+
+const songInfo = document.querySelector(".songinfo");
+const songTime = document.querySelector(".songtime");
+const playButton = document.querySelector("#play img");
+const trackCover = document.querySelector("#trackCover");
+
+const webImages = [
+    "songs/ncs/cover.jpg",
+    "songs/Diljit/cover.jpg",
+    "songs/karan aujla/cover.jpg",
+    "songs/Chill_(mood)/cover.jpg",
+    "songs/Love_(mood)/cover.jpg",
+    "songs/Uplifting_(mood)/cover.jpg"
+];
+
+const artistImages = [
+    "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRo49hki7PSb9vHOpvIzAN_ZnYNGjerE9CILbe4M6x94w&s=10",
+
+    "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQMrNKkBY7lc0HD7fOlDuec0V5Iqo4tmiTpoQLTIQrTqg&s",
+
+    "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR7_cbet27lxtU42SZmaDNr8UP-Yru3nPK1sTlPv-ta-A&s=10",
+
+    "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRdpKveO8LvXfgYnsxhRUZ73gi666OkNwQCit-IDim3uw&s",
+
+    "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQKozdm283T2IRYCtkudk819eqS7B7EtPSyCquVXNJAQg&s=10",
+
+    "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTi-WMHsN1ARGuv7Jm2tVjogdiV1D6RmfnEVCxlVzOTQQ&s=10"
+];
+
+const artistNames = [
+    "Pritam",
+    "Arijit Singh",
+    "AP Dhillon",
+    "Vishal & Shekhar",
+    "Yo Yo Honey Singh",
+    "Anirudh Ravichander"
+];
 
 function secondsToMinutesSeconds(seconds) {
-    if (isNaN(seconds) || seconds < 0) {
+
+    if (!Number.isFinite(seconds)) {
         return "00:00";
     }
 
-    const minutes = Math.floor(seconds / 60);
-    const remainingSeconds = Math.floor(seconds % 60);
+    let minutes = Math.floor(seconds / 60);
+    let remainingSeconds = Math.floor(seconds % 60);
 
-    const formattedMinutes = String(minutes).padStart(2, '0');
-    const formattedSeconds = String(remainingSeconds).padStart(2, '0');
+    return String(minutes).padStart(2, "0") + ":" +
+           String(remainingSeconds).padStart(2, "0");
+}
 
-    return `${formattedMinutes}:${formattedSeconds}`;
+function cleanName(song) {
+
+    return decodeURIComponent(song)
+        .replace(/\.(mp3|wav|ogg)$/i, "")
+        .replaceAll("_", " ");
 }
 
 async function getSongs(folder) {
+
     currFolder = folder;
-    let a = await fetch(`/${folder}/`)
-    let response = await a.text();
-    let div = document.createElement("div")
-    div.innerHTML = response;
-    let as = div.getElementsByTagName("a")
-    songs = []
-    for (let index = 0; index < as.length; index++) {
-        const element = as[index];
-        if (element.href.endsWith(".mp3")) {
-            songs.push(element.href.split(`/${folder}/`)[1])
+
+    let response = await fetch("/" + folder + "/");
+    let html = await response.text();
+
+    let div = document.createElement("div");
+    div.innerHTML = html;
+
+    songs = [];
+
+    let links = div.querySelectorAll("a");
+
+    links.forEach(link => {
+
+        let file = link.getAttribute("href");
+
+        if (file && /\.(mp3|wav|ogg)$/i.test(file)) {
+
+            songs.push(
+                decodeURIComponent(file.split("/").pop())
+            );
+
         }
-    }
- 
 
+    });
 
-    // Show all the songs in the playlist
-    let songUL = document.querySelector(".songList").getElementsByTagName("ul")[0]
-    songUL.innerHTML = ""
-    for (const song of songs) {
-        songUL.innerHTML = songUL.innerHTML + `<li><img class="invert" width="34" src="img/music.svg" alt="">
-                            <div class="info">
-                                <div> ${song.replaceAll("%20", " ")}</div>
-                                <div>Harry</div>
-                            </div>
-                            <div class="playnow">
-                                <span>Play Now</span>
-                                <img class="invert" src="img/play.svg" alt="">
-                            </div> </li>`;
-    }
-
-    // Attach an event listener to each song
-    Array.from(document.querySelector(".songList").getElementsByTagName("li")).forEach(e => {
-        e.addEventListener("click", element => {
-            playMusic(e.querySelector(".info").firstElementChild.innerHTML.trim())
-
-        })
-    })
-
-    return songs
+    return songs;
 }
 
-const playMusic = (track, pause = false) => {
-    currentSong.src = `/${currFolder}/` + track
-    if (!pause) {
-        currentSong.play()
-        play.src = "img/pause.svg"
-    }
-    document.querySelector(".songinfo").innerHTML = decodeURI(track)
-    document.querySelector(".songtime").innerHTML = "00:00 / 00:00"
+function playMusic(song) {
 
-
-}
-
-async function displayAlbums() {
-    console.log("displaying albums")
-    let a = await fetch(`/songs/`)
-    let response = await a.text();
-    let div = document.createElement("div")
-    div.innerHTML = response;
-    let anchors = div.getElementsByTagName("a")
-    let cardContainer = document.querySelector(".cardContainer")
-    let array = Array.from(anchors)
-    for (let index = 0; index < array.length; index++) {
-        const e = array[index]; 
-        if (e.href.includes("/songs") && !e.href.includes(".htaccess")) {
-            let folder = e.href.split("/").slice(-2)[0]
-            // Get the metadata of the folder
-            let a = await fetch(`/songs/${folder}/info.json`)
-            let response = await a.json(); 
-            cardContainer.innerHTML = cardContainer.innerHTML + ` <div data-folder="${folder}" class="card">
-            <div class="play">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
-                    xmlns="http://www.w3.org/2000/svg">
-                    <path d="M5 20V4L19 12L5 20Z" stroke="#141B34" fill="#000" stroke-width="1.5"
-                        stroke-linejoin="round" />
-                </svg>
-            </div>
-
-            <img src="/songs/${folder}/cover.jpg" alt="">
-            <h2>${response.title}</h2>
-            <p>${response.description}</p>
-        </div>`
-        }
+    if (!song) {
+        return;
     }
 
-    // Load the playlist whenever card is clicked
-    Array.from(document.getElementsByClassName("card")).forEach(e => { 
-        e.addEventListener("click", async item => {
-            console.log("Fetching Songs")
-            songs = await getSongs(`songs/${item.currentTarget.dataset.folder}`)  
-            playMusic(songs[0])
+    currentSong.src =
+        "/" +
+        currFolder +
+        "/" +
+        encodeURIComponent(song);
 
-        })
-    })
+    songInfo.textContent = cleanName(song);
+
+    trackCover.src = webImages[0];
+
+    currentSong.play();
+
+    playButton.src = "img/pause.svg";
 }
 
-async function main() {
-    // Get the list of all the songs
-    await getSongs("songs/ncs")
-    playMusic(songs[0], true)
+function displayAlbums() {
 
-    // Display all the albums on the page
-    await displayAlbums()
+    const playlists = [
 
+        ["ncs", "NCS", "Popular songs"],
 
-    // Attach an event listener to play, next and previous
-    play.addEventListener("click", () => {
-        if (currentSong.paused) {
-            currentSong.play()
-            play.src = "img/pause.svg"
-        }
-        else {
-            currentSong.pause()
-            play.src = "img/play.svg"
-        }
-    })
+        ["Diljit", "Diljit Dosanjh", "Punjabi hits"],
 
-    // Listen for timeupdate event
-    currentSong.addEventListener("timeupdate", () => {
-        document.querySelector(".songtime").innerHTML = `${secondsToMinutesSeconds(currentSong.currentTime)} / ${secondsToMinutesSeconds(currentSong.duration)}`
-        document.querySelector(".circle").style.left = (currentSong.currentTime / currentSong.duration) * 100 + "%";
-    })
+        ["karan aujla", "Karan Aujla", "Latest hits"],
 
-    // Add an event listener to seekbar
-    document.querySelector(".seekbar").addEventListener("click", e => {
-        let percent = (e.offsetX / e.target.getBoundingClientRect().width) * 100;
-        document.querySelector(".circle").style.left = percent + "%";
-        currentSong.currentTime = ((currentSong.duration) * percent) / 100
-    })
+        ["Chill_(mood)", "Chill", "Relax and chill"],
 
-    // Add an event listener for hamburger
-    document.querySelector(".hamburger").addEventListener("click", () => {
-        document.querySelector(".left").style.left = "0"
-    })
+        ["Love_(mood)", "Love", "Romantic songs"],
 
-    // Add an event listener for close button
-    document.querySelector(".close").addEventListener("click", () => {
-        document.querySelector(".left").style.left = "-120%"
-    })
+        ["Uplifting_(mood)", "Uplifting", "Feel good music"]
 
-    // Add an event listener to previous
-    previous.addEventListener("click", () => {
-        currentSong.pause()
-        console.log("Previous clicked")
-        let index = songs.indexOf(currentSong.src.split("/").slice(-1)[0])
-        if ((index - 1) >= 0) {
-            playMusic(songs[index - 1])
-        }
-    })
-
-    // Add an event listener to next
-    next.addEventListener("click", () => {
-        currentSong.pause()
-        console.log("Next clicked")
-
-        let index = songs.indexOf(currentSong.src.split("/").slice(-1)[0])
-        if ((index + 1) < songs.length) {
-            playMusic(songs[index + 1])
-        }
-    })
-
-    // Add an event to volume
-    document.querySelector(".range").getElementsByTagName("input")[0].addEventListener("change", (e) => {
-        console.log("Setting volume to", e.target.value, "/ 100")
-        currentSong.volume = parseInt(e.target.value) / 100
-        if (currentSong.volume >0){
-            document.querySelector(".volume>img").src = document.querySelector(".volume>img").src.replace("mute.svg", "volume.svg")
-        }
-    })
-
-    // Add event listener to mute the track
-    document.querySelector(".volume>img").addEventListener("click", e=>{ 
-        if(e.target.src.includes("volume.svg")){
-            e.target.src = e.target.src.replace("volume.svg", "mute.svg")
-            currentSong.volume = 0;
-            document.querySelector(".range").getElementsByTagName("input")[0].value = 0;
-        }
-        else{
-            e.target.src = e.target.src.replace("mute.svg", "volume.svg")
-            currentSong.volume = .10;
-            document.querySelector(".range").getElementsByTagName("input")[0].value = 10;
-        }
-
-    })
+    ];
 
 
+    const cardContainer =
+        document.querySelector("#cardContainer");
+
+    cardContainer.innerHTML = "";
 
 
+    playlists.forEach((playlist, index) => {
+
+        let card = document.createElement("article");
+
+        card.className = "music-card";
+
+
+        card.innerHTML = `
+
+            <img src="${webImages[index]}">
+
+            <h3>${playlist[1]}</h3>
+
+            <p>${playlist[2]}</p>
+
+        `;
+
+
+        card.onclick = async function () {
+
+            let songList =
+                await getSongs("songs/" + playlist[0]);
+
+            if (songList.length > 0) {
+
+                currentSongIndex = 0;
+
+                playMusic(songList[0]);
+
+            }
+
+        };
+
+
+        cardContainer.appendChild(card);
+
+    });
 
 }
 
-main() 
+function displayArtists() {
+
+    const artistContainer =
+        document.querySelector("#artistContainer");
+
+    artistContainer.innerHTML = "";
+
+
+    artistNames.forEach((artist, index) => {
+
+        let artistCard =
+            document.createElement("article");
+
+        artistCard.className = "artist";
+
+
+        artistCard.innerHTML = `
+
+            <img src="${artistImages[index]}">
+
+            <h3>${artist}</h3>
+
+            <p>Artist</p>
+
+        `;
+
+
+        artistContainer.appendChild(artistCard);
+
+    });
+
+}
+
+document.querySelector("#play").onclick = function () {
+
+    if (!currentSong.src) {
+        return;
+    }
+
+
+    if (currentSong.paused) {
+
+        currentSong.play();
+
+        playButton.src = "img/pause.svg";
+
+    } else {
+
+        currentSong.pause();
+
+        playButton.src = "img/play.svg";
+
+    }
+
+};
+
+document.querySelector("#next").onclick = function () {
+
+    if (currentSongIndex + 1 < songs.length) {
+
+        currentSongIndex++;
+
+        playMusic(songs[currentSongIndex]);
+
+    }
+
+};
+
+document.querySelector("#previous").onclick = function () {
+
+    if (currentSongIndex > 0) {
+
+        currentSongIndex--;
+
+        playMusic(songs[currentSongIndex]);
+
+    }
+
+};
+
+currentSong.addEventListener("timeupdate", function () {
+
+    let currentTime =
+        secondsToMinutesSeconds(currentSong.currentTime);
+
+    let duration =
+        secondsToMinutesSeconds(currentSong.duration);
+
+
+    songTime.textContent =
+        currentTime + " / " + duration;
+
+
+    if (Number.isFinite(currentSong.duration)) {
+
+        let percentage =
+            (currentSong.currentTime /
+             currentSong.duration) * 100;
+
+
+        document.querySelector(".circle").style.left =
+            percentage + "%";
+
+    }
+
+});
+
+currentSong.addEventListener("ended", function () {
+
+    if (currentSongIndex + 1 < songs.length) {
+
+        currentSongIndex++;
+
+        playMusic(songs[currentSongIndex]);
+
+    } else {
+
+        playButton.src = "img/play.svg";
+
+    }
+
+});
+
+document.querySelector(".seekbar").onclick = function (event) {
+
+    if (!Number.isFinite(currentSong.duration)) {
+        return;
+    }
+
+
+    let bar =
+        event.currentTarget.getBoundingClientRect();
+
+
+    let clickPosition =
+        event.clientX - bar.left;
+
+
+    let percentage =
+        clickPosition / bar.width;
+
+
+    currentSong.currentTime =
+        percentage * currentSong.duration;
+
+};
+
+const volume =
+    document.querySelector(".volume input");
+
+
+currentSong.volume = 0.7;
+
+
+volume.oninput = function () {
+
+    currentSong.volume =
+        volume.value / 100;
+
+};
+
+document.querySelector("#muteBtn").onclick = function () {
+
+    if (currentSong.volume > 0) {
+
+        currentSong.dataset.oldVolume =
+            currentSong.volume;
+
+        currentSong.volume = 0;
+
+        volume.value = 0;
+
+    } else {
+
+        currentSong.volume =
+            currentSong.dataset.oldVolume || 0.7;
+
+        volume.value =
+            currentSong.volume * 100;
+
+    }
+
+};
+
+
+document.querySelector("#searchInput").oninput =
+function () {
+
+    let search =
+        this.value.toLowerCase();
+
+
+    document
+        .querySelectorAll(".music-card")
+        .forEach(card => {
+
+            if (
+                card.textContent
+                    .toLowerCase()
+                    .includes(search)
+            ) {
+
+                card.style.display = "block";
+
+            } else {
+
+                card.style.display = "none";
+
+            }
+
+        });
+
+};
+
+const librarySongs =
+    document.querySelectorAll(".library-song");
+
+
+librarySongs.forEach(song => {
+
+    song.onclick = function () {
+
+        let file =
+            song.getAttribute("data-song");
+
+        let name =
+            song.querySelector("b").textContent;
+
+        let image =
+            song.querySelector("img").src;
+
+
+        currentSong.src =
+            "songs/bollywood/" +
+            encodeURIComponent(file);
+
+
+        songInfo.textContent = name;
+
+        trackCover.src = image;
+
+
+        currentSong.play();
+
+        playButton.src =
+            "img/pause.svg";
+
+    };
+
+});
+
+displayAlbums();
+displayArtists();

@@ -1,118 +1,156 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@4.9.0/fonts/remixicon.css" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="css/utility.css">
-    <title>Spotify - Web Player: Music for everyone</title>
+    <title>Spotify</title>
 </head>
-
 <body>
-    <div class="container flex bg-black">
-        <div class="left">
-            <div class="close">
-                <img width="30" class="invert" src="img/close.svg" alt="">
+    <div class="app">
+        <header class="topbar">
+            <div class="brand">
+                <i class="ri-spotify-fill"></i>
+                <span>Spotify</span>
             </div>
-            <div class="home bg-grey rounded m-1 p-1">
-                <div class="logo"><img width="110" class="invert" src="img/logo.svg" alt=""></div>
-                <ul>
-                    <li><img class="invert" src="img/home.svg" alt="home">Home</li>
-                    <li><img class="invert" src="img/search.svg" alt="home">Search</li>
-                </ul>
+            <button class="home-btn">
+                <i class="ri-home-fill"></i>
+            </button>
+            <div class="search-box">
+                <i class="ri-search-line"></i>
+                <input id="searchInput" placeholder="What do you want to play?">
             </div>
+            <div class="top-links">
+                <a href="#">Premium</a>
+                <a href="#">Support</a>
+                <a href="#">Download</a>
+                <a href="#">Sign up</a>
+                <button>Log in</button>
+            </div>
+        </header>
 
-            <div class="library bg-grey rounded m-1 p-1">
-                <div class="heading">
-                    <img class="invert" src="img/playlist.svg" alt="">
-                    <h2>
-                        Your Library
-                    </h2>
+        <div class="layout">
+            <aside class="sidebar" id="sidebar">
+                <div class="library-title">
+                    <i class="ri-bookmark-fill"></i>
+                    <b>Your Library</b>
+                    <span>+</span>
                 </div>
+                <div class="library-songs-list">
 
-                <div class="songList">
-
-                    <ul>
-
-                    </ul>
-                </div>
-
-                <div class="footer">
-                    <div><a href="https://www.spotify.com/jp/legal/"><span>Legal</span></a></div>
-                    <div><a href="https://www.spotify.com/jp/privacy/"><span>Privacy Center</span></a></div>
-                    <div><a href="https://www.spotify.com/jp/legal/privacy-policy/"><span>Privacy Policy</span></a>
+                <div class="library-song" data-song="Ilahi.mp3">
+                    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRowuposDXXUYNL4DkM6sQ3vI_7dqsEtNGXTPemYgWtWg&s" alt="Ilahi">
+                    <div>
+                        <b>Ilahi</b>
+                        <small>Arijit Singh</small>
                     </div>
-                    <div><a href="https://www.spotify.com/jp/legal/cookies-policy/"><span>Cookies</span></a></div>
-                    <div><a href="https://www.spotify.com/jp/legal/privacy-policy/#s3"><span>About Ads</span></a></div>
-                    <div><a href="https://www.spotify.com/jp/accessibility/"><span>Accessibility</span></a></div>
                 </div>
-            </div>
 
+                <div class="library-song" data-song="Kabira.mp3">
+                    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRowuposDXXUYNL4DkM6sQ3vI_7dqsEtNGXTPemYgWtWg&s" alt="Kabira">
+                    <div>
+                        <b>Kabira</b>
+                        <small>Tochi Raina, Rekha Bhardwaj</small>
+                    </div>
+                </div>
+
+                <div class="library-song" data-song="Tum Hi Ho Bandhu.mp3">
+                    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSy1qHJA2ek9z7Zj-the8_TR6EgR9RPCMNNKOMi81tVZg&s" alt="Tum Hi Ho">
+                    <div>
+                        <b>Tum Hi Ho Bandhu</b>
+                        <small>Arijit Singh</small>
+                    </div>
+                </div>
+
+                <div class="library-song" data-song="Mukhtasar.mp3">
+                    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTYeLUfOUsLuHTKz_S4jL-yCFBh-P_1C4atQ6kDDvr7ww&s=10" alt="Mukhtasar">
+                    <div>
+                        <b>Mukhtasar Mulaqat</b>
+                        <small>Wajid, Monali Thakur</small>
+                    </div>
+                </div>
+
+                <div class="library-song" data-song="Ultimate Pop Medley.mp3">
+                    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQk7EtP2Aj4EfdIrbvRmLPR_3P6dBlYLWZ5DUvSG22uLQ&s=10" alt="Ultimate Pop Medley">
+                    <div>
+                        <b>Ultimate Pop Medley</b>
+                        <small>Bryden and Parth</small>
+                    </div>
+                </div>
 
         </div>
-        <div class="right bg-grey rounded">
-            <div class="header">
-                <div class="nav">
-                    <div class="hamburgerContainer">
-
-                        <img width="40" class="invert hamburger" src="img/hamburger.svg" alt="">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path
-                                d="M15 6L9.70711 11.2929C9.37377 11.6262 9.20711 11.7929 9.20711 12C9.20711 12.2071 9.37377 12.3738 9.70711 12.7071L15 18"
-                                stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-                        </svg>
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path
-                                d="M9 18L14.2929 12.7071C14.6262 12.3738 14.7929 12.2071 14.7929 12C14.7929 11.7929 14.6262 11.6262 14.2929 11.2929L9 6"
-                                stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-                        </svg>
-                    </div>
+                <div class="library-card">
+                    <h3>Create your first playlist</h3>
+                    <p>It's easy, we'll help you</p>
+                    <button>Create playlist</button>
                 </div>
-                <div class="buttons">
-                    <button class="signupbtn">Sign up</button>
-                    <button class="loginbtn">Log in</button>
+                <div class="library-card">
+                    <h3>Let's find some podcasts to follow</h3>
+                    <p>We'll keep you updated on new episodes</p>
+                    <button>Browse podcasts</button>
+                </div>
+                <div class="links">
+                    <span>Legal</span>
+                    <span>Privacy</span>
+                    <span>Cookies</span>
+                    <span>Accessibility</span>
+                </div>
+            </aside>
+
+            <main class="content">
+                <div class="section-title">
+                    <h1>Trending songs</h1>
+                    <a href="#">Show all</a>
+                </div>
+                <div class="card-row" id="cardContainer"></div>
+                <div class="section-title artists-title">
+                    <h2>Popular artists</h2>
+                    <a href="#">Show all</a>
+                </div>
+                <div class="artist-row" id="artistContainer"></div>
+
+                <div class="library-songs">
+                    <ul></ul>
+                </div>
+            </main>
+        </div>
+
+        <footer class="playbar">
+            <div class="track-meta">
+                <img id="trackCover" src="img/cover.jpg">
+                <div>
+                    <b class="songinfo">Select a song</b>
+                    <small>Your music library</small>
                 </div>
             </div>
-            <div class="spotifyPlaylists">
-                <h1>Spotify Playlists</h1>
-                <div class="cardContainer">  </div>
-                <div class="playbar">
+            <div class="player-center">
+                <div class="songbuttons">
+                    <button id="previous">
+                        <img src="img/prevsong.svg">
+                    </button>
+                    <button id="play">
+                        <img src="img/play.svg">
+                    </button>
+                    <button id="next">
+                        <img src="img/nextsong.svg">
+                    </button>
+                </div>
+                <div class="progress">
+                    <span class="songtime">00:00 / 00:00</span>
                     <div class="seekbar">
-                        <div class="circle">
-
-                        </div>
-                    </div>
-                    <div class="abovebar">
-
-
-                        <div class="songinfo">
-
-                        </div>
-                        <div class="songbuttons">
-                            <img width="35" id="previous" src="img/prevsong.svg" alt="">
-                            <img width="35" id="play" src="img/play.svg" alt="">
-                            <img width="35" id="next" src="img/nextsong.svg" alt="">
-                        </div>
-                        <div class="timevol">
-
-                       
-                        <div class="songtime">
-
-                        </div>
-                        <div class="volume">
-                            <img width="25" src="img/volume.svg" alt="">
-                            <div class="range">
-                                <input type="range" name="volume" id="">
-                            </div>
-                        </div>
-                    </div>
+                        <div class="circle"></div>
                     </div>
                 </div>
             </div>
-        </div>
+            <div class="volume">
+                <button id="muteBtn">
+                    <img src="img/volume.svg">
+                </button>
+                <input type="range" min="0" max="100" value="70">
+            </div>
+        </footer>
     </div>
     <script src="js/script.js"></script>
 </body>
-
 </html>
